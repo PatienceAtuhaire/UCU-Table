@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}New order{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">FRONT COUNTER</p><h1>Take an order</h1></div><p class="meta">Prices include VAT. Choose items, then collect payment.</p></div>
+
+{# data-delivery-fee lets order.js add the fee without asking the server. #}
+<form method="post" id="order-form" class="order-layout" data-delivery-fee="{{ biz.DELIVERY_FEE }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  {# ---------------- LEFT / TOP: the menu ---------------- #}
+  <section aria-labelledby="menu-heading">
+    <h2 id="menu-heading">1. Choose items</h2>
+    {# RESPONSIVE STEP 2: .menu-grid is one column on phones, two on tablets,
+       three on desktops (see style.css). The HTML never changes. #}
+    <div class="menu-grid">
+      {% for item in menu %}
+      {% set sold_out = item.stock == 0 %}
+      <article class="menu-card {{ 'is-sold-out' if sold_out }}">
+        <div>
+          <span class="badge kind-{{ item.__class__.__name__|lower }}">{{ item.__class__.__name__ }}</span>
+          <h3>{{ item.name }}</h3>
+          <p class="price">UGX {{ item.price|ugx }}</p>
+          <p class="meta">{{ item.prep_minutes() }} min &middot; {{ 'SOLD OUT' if sold_out else item.stock ~ ' left' }}</p>
+        </div>
+        {# A stepper: - [ 2 ] +  Big buttons are easy to tap on a phone. #}
+        <div class="stepper" role="group" aria-label="Quantity of {{ item.name }}">
+          <button type="button" class="step" data-step="-1" data-target="qty_{{ item.item_id }}"
+                  aria-label="One less {{ item.name }}" {{ 'disabled' if sold_out }}>&minus;</button>
+          <input type="number" class="qty-input" id="qty_{{ item.item_id }}" name="qty_{{ item.item_id }}"
+                 min="0" max="{{ item.stock }}" step="1" inputmode="numeric"
+                 value="{{ form.get('qty_' ~ item.item_id, 0) }}" data-price="{{ item.price }}"
+                 aria-label="Quantity of {{ item.name }}" {{ 'disabled' if sold_out }}>
+          <button type="button" class="step" data-step="1" data-target="qty_{{ item.item_id }}"
+                  aria-label="One more {{ item.name }}" {{ 'disabled' if sold_out }}>+</button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ---------------- RIGHT / BOTTOM: customer, delivery, payment ---------------- #}
+  <aside id="checkout" class="card checkout" aria-labelledby="checkout-heading">
+    <p class="eyebrow">CHECKOUT</p><h2 id="checkout-heading">2. Customer and payment</h2>
+
+    <label for="name">Customer name</label>
+    <input id="name" name="name" type="text" autocomplete="name" required value="{{ form.get('name', '') }}">
+
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required
+           placeholder="0700123456 or +256700123456" value="{{ form.get('phone', '') }}">
+
+    <label class="check">
+      <input type="checkbox" name="consent" value="yes" {{ 'checked' if form.get('consent') }} required>
+      <span>The customer agrees we may store their name and phone number.</span>
+    </label>
+
+    <fieldset>
+      <legend>How will they get it?</legend>
+      <label class="radio"><input type="radio" name="order_type" value="PICKUP"
+             {{ 'checked' if form.get('order_type', 'PICKUP') != 'DELIVERY' }}> Pickup</label>
+      <label class="radio"><input type="radio" name="order_type" value="DELIVERY"
+             {{ 'checked' if form.get('order_type') == 'DELIVERY' }}> Delivery (+ UGX {{ biz.DELIVERY_FEE|ugx }})</label>
+    </fieldset>
+
+    {# Hidden by order.js unless Delivery is chosen. #}
+    <div id="address-field">
+      <label for="address">Delivery address</label>
+      <input id="address" name="address" type="text" autocomplete="street-address"
+             value="{{ form.get('address', '') }}">
+    </div>
+
+    <label for="payment">Payment</label>
+    <select id="payment" name="payment">
+      <option value="cash"   {{ 'selected' if form.get('payment', 'cash') == 'cash' }}>Cash</option>
+      <option value="mtn"    {{ 'selected' if form.get('payment') == 'mtn' }}>MTN Mobile Money</option>
+      <option value="airtel" {{ 'selected' if form.get('payment') == 'airtel' }}>Airtel Money</option>
+    </select>
+
+    <div id="pay-cash">
+      <label for="cash_given">Cash given (UGX)</label>
+      <input id="cash_given" name="cash_given" type="number" inputmode="numeric" min="0" step="1"
+             value="{{ form.get('cash_given', '') }}">
+    </div>
+    <div id="pay-momo">
+      <label for="momo_phone">Wallet phone number</label>
+      <input id="momo_phone" name="momo_phone" type="tel" inputmode="tel" value="{{ form.get('momo_phone', '') }}">
+      <label for="momo_balance">Wallet balance (UGX) <small>simulation only</small></label>
+      <input id="momo_balance" name="momo_balance" type="number" inputmode="numeric" min="0" step="1"
+             value="{{ form.get('momo_balance', '') }}">
+    </div>
+
+    {# aria-live: screen readers announce the new total when it changes. #}
+    <dl class="summary" aria-live="polite">
+      <div><dt>Items</dt><dd><span id="sum-count">0</span></dd></div>
+      <div><dt>Delivery fee</dt><dd>UGX <span id="sum-fee">0</span></dd></div>
+      <div class="summary-total"><dt>Total</dt><dd>UGX <span id="sum-total">0</span></dd></div>
+    </dl>
+
+    <button type="submit" class="btn btn-primary btn-block">Place order</button>
+  </aside>
+</form>
+
+{# On phones the checkout is far below the menu, so a bar stays stuck to the
+   bottom showing the total and jumping to the checkout. Hidden on desktops. #}
+<div class="cart-bar" id="cart-bar">
+  <span>Total: <strong>UGX <span id="bar-total">0</span></strong></span>
+  <a class="btn btn-primary" href="#checkout">Checkout</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/order.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Kitchen board{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p class="eyebrow">LIVE OPERATIONS</p><h1>Kitchen board</h1></div>
+  <p class="meta" id="board-status">Live updates every 15 seconds.</p>
+</div>
+
+{# The board itself lives in _board.html so the page AND the auto-refresh
+   (/kitchen/board) can both use it: write once, use twice. #}
+<div id="board" data-url="{{ url_for('web.kitchen_board_fragment') }}">
+  {% include "_board.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/kitchen.js') }}"></script>
+{% endblock %}

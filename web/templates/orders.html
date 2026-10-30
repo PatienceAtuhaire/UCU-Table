@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">ORDER HISTORY</p><h1>All orders</h1></div><a class="btn" href="{{ url_for('web.order_page') }}">Take order</a></div>
+
+{% if orders %}
+{# RESPONSIVE STEP 3: on wide screens this is a normal table. On phones the
+   CSS turns each row into a small card, and the data-label on each cell is
+   shown as the caption (see ".responsive-table" in style.css). #}
+<table class="responsive-table">
+  <thead>
+    <tr><th>#</th><th>When</th><th>Customer</th><th>Type</th><th class="num">Total (UGX)</th><th>Payment</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td data-label="Order">#{{ o.order_id }}</td>
+      <td data-label="When">{{ o.created_at|when }}</td>
+      <td data-label="Customer">{{ o.name }}</td>
+      <td data-label="Type">{{ o.order_type|title }}</td>
+      <td data-label="Total" class="num">{{ o.total|ugx }}</td>
+      <td data-label="Payment">{{ o.method.replace('_', ' ') }}</td>
+      <td data-label="Status"><span class="badge status-{{ o.status }}">{{ o.status.replace('_', ' ')|title }}</span></td>
+      <td class="row-link"><a href="{{ url_for('web.receipt_page', order_id=o.order_id) }}">Receipt</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No orders yet. <a href="{{ url_for('web.order_page') }}">Take the first one.</a></p>
+{% endif %}
+{% endblock %}

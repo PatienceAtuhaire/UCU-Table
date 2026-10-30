@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block content %}
+<section class="login-shell">
+  <div class="login-intro">
+    <img class="login-logo" src="{{ url_for('static', filename='images/ucu-table-logo.png') }}" alt="UCU Table logo">
+    <p class="eyebrow">UCU TABLE</p>
+    <h1>Every campus order.<br>One clear flow.</h1>
+    <p>From counter to kitchen to delivery, UCU Table gives your team one calm, reliable workspace.</p>
+    <ul class="feature-list">
+      <li><span>01</span> Fast, mobile-friendly ordering</li>
+      <li><span>02</span> Live kitchen and delivery workflow</li>
+      <li><span>03</span> Manager sales and stock view</li>
+    </ul>
+  </div>
+  <section class="card login-card" aria-labelledby="login-heading">
+    <p class="eyebrow">STAFF SIGN-IN</p>
+    <h2 id="login-heading">Welcome back</h2>
+    <p class="hint">Use your staff account to continue.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+      <label for="pin">PIN</label>
+      <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-primary btn-block">Sign in to operations</button>
+    </form>
+  </section>
+</section>
+{% endblock %}

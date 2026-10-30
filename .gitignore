@@ -1,0 +1,20 @@
+# Local Python environment and generated Python files
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local business data: never upload customer or order records
+food.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Local configuration and secrets
+.env
+.env.*
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

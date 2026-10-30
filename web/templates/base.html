@@ -1,0 +1,74 @@
+{# base.html : THE FRAME AROUND EVERY PAGE.
+   Other templates say {% extends "base.html" %} and fill in the blocks below
+   (title, content, scripts). Header, menu and flash messages are written ONCE
+   here, so every page stays consistent. Text inside {{ ... }} is replaced with
+   data; {% ... %} is logic (if/for). Jinja ESCAPES {{ ... }} automatically, so
+   a customer named <script>alert(1)</script> is shown as text, never run. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {# RESPONSIVE STEP 1: this line makes phones use their real screen width
+     instead of pretending to be a 980px-wide desktop. Without it, none of
+     the responsive CSS would work on a phone. #}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#9a3412">
+  <title>{% block title %}Operations{% endblock %} | {{ biz.BUSINESS_NAME }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ucu-table-logo.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/ucu-table-logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="{{ url_for('web.home') }}" aria-label="{{ biz.BUSINESS_NAME }} home">
+        <img class="brand-mark" src="{{ url_for('static', filename='images/ucu-table-logo.png') }}" alt="">
+        <span><strong>{{ biz.BUSINESS_NAME }}</strong><small>{{ biz.BUSINESS_TAGLINE }}</small></span>
+      </a>
+
+      {% if staff %}
+      {# A hamburger menu with NO JavaScript: a hidden checkbox + a label.
+         Ticking the checkbox (by tapping the label) reveals the nav on small
+         screens; on wide screens the CSS always shows it. #}
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open or close the menu">
+      <label for="nav-toggle" class="nav-burger">Menu</label>
+
+      {% set here = request.endpoint %}
+      <nav class="main-nav" aria-label="Main">
+        {% if can('place_order') %}<a href="{{ url_for('web.order_page') }}" class="{{ 'active' if here == 'web.order_page' }}">Take order</a>{% endif %}
+        {% if can('view_orders') %}<a href="{{ url_for('web.kitchen_page') }}" class="{{ 'active' if here == 'web.kitchen_page' }}">Kitchen</a>
+        <a href="{{ url_for('web.orders_page') }}" class="{{ 'active' if here == 'web.orders_page' }}">Orders</a>{% endif %}
+        {% if can('view_reports') %}<a href="{{ url_for('web.dashboard_page') }}" class="{{ 'active' if here == 'web.dashboard_page' }}">Dashboard</a>{% endif %}
+        {% if can('add_menu_item') %}<a href="{{ url_for('web.admin_page') }}" class="{{ 'active' if here == 'web.admin_page' }}">Admin</a>{% endif %}
+        <form method="post" action="{{ url_for('web.logout') }}" class="nav-logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">Sign out <span class="user-chip">{{ staff.username }}</span></button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    {# Flash messages: one-time notes set in routes.py with flash("text", "success"). #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div><strong>{{ biz.BUSINESS_NAME }}</strong><span>{{ biz.BUSINESS_ADDRESS }} &middot; {{ biz.BUSINESS_PHONE }}</span></div>
+      <span>Campus food operations</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

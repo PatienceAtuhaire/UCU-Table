@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<p class="eyebrow">MANAGER SETTINGS</p><h1>Menu and customer privacy</h1>
+
+<div class="dash-grid">
+  <section class="card">
+    <h2>Add a menu item</h2>
+    <form method="post" action="{{ url_for('web.admin_add_item') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="kind">Kind</label>
+      <select id="kind" name="kind"><option value="meal">Meal</option><option value="drink">Drink</option><option value="dessert">Dessert</option></select>
+      <label for="item-name">Name</label>
+      <input id="item-name" name="name" type="text" required>
+      <label for="price">Price (whole UGX, VAT included)</label>
+      <input id="price" name="price" type="number" inputmode="numeric" min="1" step="1" required>
+      <label for="stock">Opening stock</label>
+      <input id="stock" name="stock" type="number" inputmode="numeric" min="0" step="1" required>
+      <button type="submit" class="btn btn-primary">Add item</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Erase a customer's data</h2>
+    <p>On request, the customer's name and phone are overwritten. Their orders stay so sales and tax records remain correct.</p>
+    <form method="post" action="{{ url_for('web.admin_anonymise') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="anon-phone">Customer phone</label>
+      <input id="anon-phone" name="phone" type="tel" inputmode="tel" required>
+      <label class="check"><input type="checkbox" required> <span>I understand this cannot be undone.</span></label>
+      <button type="submit" class="btn btn-danger">Erase data</button>
+    </form>
+  </section>
+</div>
+
+<h2>Current menu</h2>
+<table class="responsive-table">
+  <thead><tr><th>#</th><th>Name</th><th>Kind</th><th class="num">Price (UGX)</th><th class="num">Stock</th></tr></thead>
+  <tbody>
+    {% for item in menu %}
+    <tr>
+      <td data-label="Id">{{ item.item_id }}</td>
+      <td data-label="Name">{{ item.name }}</td>
+      <td data-label="Kind">{{ item.__class__.__name__ }}</td>
+      <td data-label="Price" class="num">{{ item.price|ugx }}</td>
+      <td data-label="Stock" class="num {{ 'low' if item.stock < 10 }}">{{ item.stock }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

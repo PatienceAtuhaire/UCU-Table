@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ r.receipt_no }}{% endblock %}
+{% block content %}
+<article class="receipt card card-narrow">
+  <header class="receipt-head">
+    <h1>{{ biz.BUSINESS_NAME }}</h1>
+    <p>{{ biz.BUSINESS_ADDRESS }}<br>TIN: {{ biz.BUSINESS_TIN }}</p>
+  </header>
+
+  <dl class="receipt-meta">
+    <div><dt>Receipt</dt><dd>{{ r.receipt_no }}</dd></div>
+    <div><dt>Date</dt><dd>{{ r.issued_at|when }}</dd></div>
+    <div><dt>Customer</dt><dd>{{ r.customer_name }}</dd></div>
+    <div><dt>Type</dt><dd>{{ r.order_type|title }}</dd></div>
+  </dl>
+
+  {# r['lines'] with brackets: r.lines would also work, but r.items would not
+     (a dictionary already has an .items method!). Brackets are always safe. #}
+  <table class="receipt-lines">
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      {% for name, qty, unit in r['lines'] %}
+      <tr><td>{{ name }}</td><td class="num">{{ qty }}</td><td class="num">{{ unit|ugx }}</td><td class="num">{{ (qty * unit)|ugx }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      {% if r.delivery_fee %}<tr><td colspan="3">Delivery fee</td><td class="num">{{ r.delivery_fee|ugx }}</td></tr>{% endif %}
+      <tr class="grand"><td colspan="3">TOTAL (UGX)</td><td class="num">{{ r.total|ugx }}</td></tr>
+      <tr><td colspan="3">includes VAT {{ biz.VAT_RATE_PERCENT }}%</td><td class="num">{{ r.vat_amount|ugx }}</td></tr>
+    </tfoot>
+  </table>
+
+  <p>Paid by <strong>{{ r.payment_method.replace('_', ' ') }}</strong></p>
+  <p class="fiscal">Fiscal ref: {{ r.fiscal_ref }}<br>
+     <strong>SIMULATED reference. Not submitted to URA.</strong></p>
+</article>
+
+{# "no-print" hides these when printing (see @media print in style.css). #}
+<p class="actions no-print center">
+  <button type="button" class="btn" id="print-btn">Print receipt</button>
+  <a class="btn btn-primary" href="{{ url_for('web.order_page') }}">New order</a>
+  <a class="btn" href="{{ url_for('web.kitchen_page') }}">Kitchen board</a>
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/receipt.js') }}"></script>
+{% endblock %}

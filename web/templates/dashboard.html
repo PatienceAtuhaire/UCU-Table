@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p class="eyebrow">MANAGER VIEW</p><h1>Today at a glance</h1></div>
+  <a class="btn" href="{{ url_for('web.order_page') }}">Take a new order</a>
+</div>
+
+{# KPI cards. RESPONSIVE: two across on phones, four across on desktops. #}
+<section class="kpis" aria-label="Key figures">
+  <div class="kpi"><span class="kpi-label">Revenue</span><span class="kpi-value">UGX {{ revenue|ugx }}</span></div>
+  <div class="kpi"><span class="kpi-label">VAT included</span><span class="kpi-value">UGX {{ vat|ugx }}</span></div>
+  <div class="kpi"><span class="kpi-label">Orders</span><span class="kpi-value">{{ order_count }}</span></div>
+  <div class="kpi"><span class="kpi-label">Average order</span><span class="kpi-value">UGX {{ average|ugx }}</span></div>
+  <div class="kpi"><span class="kpi-label">Forecast: next day</span><span class="kpi-value">UGX {{ forecast|ugx }}</span><span class="kpi-note">moving average</span></div>
+</section>
+
+{% if order_count == 0 %}
+  <p class="empty">No sales yet, so there is nothing to chart.</p>
+{% else %}
+<div class="dash-grid">
+
+  <section class="card">
+    <h2>Revenue by day</h2>
+    {# Bar charts with pure CSS: each bar's width comes from --pct, set here
+       from data computed in routes.py. No chart library needed. #}
+    <ul class="bars">
+      {% for label, value, pct in by_day %}
+      <li class="bar-row">
+        <span class="bar-label">{{ label[5:] }}</span>
+        <span class="bar-track"><span class="bar-fill" style="--pct: {{ pct }}%"></span></span>
+        <span class="bar-value">{{ value|ugx }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Best sellers (units)</h2>
+    <ul class="bars">
+      {% for label, value, pct in best %}
+      <li class="bar-row">
+        <span class="bar-label">{{ label }}</span>
+        <span class="bar-track"><span class="bar-fill alt" style="--pct: {{ pct }}%"></span></span>
+        <span class="bar-value">{{ value }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Revenue by payment method</h2>
+    <ul class="bars">
+      {% for label, value, pct in by_method %}
+      <li class="bar-row">
+        <span class="bar-label">{{ label.replace('_', ' ') }}</span>
+        <span class="bar-track"><span class="bar-fill" style="--pct: {{ pct }}%"></span></span>
+        <span class="bar-value">{{ value|ugx }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Pickup or delivery</h2>
+    <ul class="plain-list">
+      {% for kind, n in by_type.items() %}<li><strong>{{ kind|title }}</strong>: {{ n }} order{{ "" if n == 1 else "s" }}</li>{% endfor %}
+    </ul>
+  </section>
+
+</div>
+{% endif %}
+
+{# Analytics that leads to an ACTION: what to re-order. Works even with no sales. #}
+<section class="card">
+  <h2>Stock alerts</h2>
+  <table class="responsive-table">
+    <thead><tr><th>Item</th><th class="num">In stock</th><th class="num">Sold per day</th><th class="num">Days left</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for a in alerts %}
+      <tr>
+        <td data-label="Item">{{ a.name }}</td>
+        <td data-label="In stock" class="num">{{ a.stock }}</td>
+        <td data-label="Sold per day" class="num">{{ a.units_per_day }}</td>
+        <td data-label="Days left" class="num">{{ a.days_left if a.days_left is not none else 'n/a' }}</td>
+        <td data-label="Status"><span class="badge {{ 'level-low' if a.level == 'LOW' else 'level-ok' }}">{{ 'Re-order' if a.level == 'LOW' else 'OK' }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{# _board.html : the four columns of the kitchen board.
+   A leading underscore is a habit meaning "a piece, not a whole page". #}
+<div class="board">
+  {% for status, title, orders in columns %}
+  <section class="board-col" aria-labelledby="col-{{ status }}">
+    <h2 id="col-{{ status }}" class="col-title status-{{ status }}">
+      {{ title }} <span class="count">{{ orders|length }}</span>
+    </h2>
+
+    {% for o in orders %}
+    <article class="ticket">
+      <header class="ticket-head">
+        <strong>#{{ o.order_id }}</strong>
+        <span class="badge type-{{ o.order_type }}">{{ o.order_type|title }}</span>
+        <time class="meta">{{ o.created_at|when }}</time>
+      </header>
+      <p class="ticket-customer">{{ o.customer_name }}</p>
+
+      {# o['items'] with brackets, because o.items would be the dictionary's
+         built-in .items() method, not our list. #}
+      <ul class="ticket-items">
+        {% for name, qty in o['items'] %}<li>{{ qty }} &times; {{ name }}</li>{% endfor %}
+      </ul>
+
+      {% if o.order_type == 'DELIVERY' %}
+        <p class="ticket-address"><strong>Deliver to:</strong> {{ o.address }}</p>
+        {% if o.rider_name %}
+          <p class="ticket-rider"><strong>Rider:</strong> {{ o.rider_name }}</p>
+        {% elif can('assign_rider') %}
+          <form method="post" action="{{ url_for('web.assign_rider', order_id=o.order_id) }}" class="rider-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="sr-only" for="rider-{{ o.order_id }}">Rider for order {{ o.order_id }}</label>
+            <select name="rider_id" id="rider-{{ o.order_id }}">
+              {% for r in riders %}<option value="{{ r.rider_id }}">{{ r.name }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-small">Assign rider</button>
+          </form>
+        {% endif %}
+      {% endif %}
+
+      <div class="ticket-actions">
+        {% if can('advance_order') %}
+        <form method="post" action="{{ url_for('web.advance', order_id=o.order_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary btn-small">{{ o.action }}</button>
+        </form>
+        {% endif %}
+        {% if o.status == 'PAID' and can('cancel_order') %}
+        <form method="post" action="{{ url_for('web.cancel', order_id=o.order_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-small btn-danger">Cancel</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+      <p class="empty">Nothing here.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>

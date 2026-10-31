@@ -89,6 +89,16 @@ class OrderService:
         self.staff.require("add_menu_item")
         return self.db.add_menu_item(item, kind)
 
+    def update_menu_price(self, item_id, price):
+        """Change a live menu price; past order receipts keep their own price."""
+        self.staff.require("edit_menu_price")
+        item = self.db.get_menu_item(item_id)
+        if item is None:
+            raise InvalidDataError("That menu item no longer exists.")
+        item.price = price                    # reuse the model's price validation
+        self.db.update_menu_price(item.item_id, item.price)
+        return item
+
     def anonymise_customer(self, phone):
         """Erase a customer's name and phone on request (manager only)."""
         self.staff.require("anonymise_customer")

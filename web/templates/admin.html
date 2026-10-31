@@ -35,7 +35,7 @@
 
 <h2>Current menu</h2>
 <table class="responsive-table">
-  <thead><tr><th>#</th><th>Name</th><th>Kind</th><th class="num">Price (UGX)</th><th class="num">Stock</th></tr></thead>
+  <thead><tr><th>#</th><th>Name</th><th>Kind</th><th class="num">Price (UGX)</th><th class="num">Stock</th><th>Update price</th></tr></thead>
   <tbody>
     {% for item in menu %}
     <tr>
@@ -44,6 +44,14 @@
       <td data-label="Kind">{{ item.__class__.__name__ }}</td>
       <td data-label="Price" class="num">{{ item.price|ugx }}</td>
       <td data-label="Stock" class="num {{ 'low' if item.stock < 10 }}">{{ item.stock }}</td>
+      <td data-label="Update price">
+        <form method="post" action="{{ url_for('web.admin_update_price', item_id=item.item_id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="sr-only" for="price-{{ item.item_id }}">New price for {{ item.name }}</label>
+          <input id="price-{{ item.item_id }}" name="price" type="number" inputmode="numeric" min="1" step="1" value="{{ item.price }}" required>
+          <button type="submit" class="btn btn-secondary">Save</button>
+        </form>
+      </td>
     </tr>
     {% endfor %}
   </tbody>

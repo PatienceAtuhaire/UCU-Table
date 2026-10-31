@@ -93,6 +93,14 @@ class Database:
         rows = self.conn.execute("SELECT * FROM menu_items ORDER BY item_id")
         return [self._row_to_item(r) for r in rows]
 
+    def update_menu_price(self, item_id, price):
+        """Save a manager-approved price change for one existing menu item."""
+        with self.conn:
+            result = self.conn.execute("UPDATE menu_items SET price=? WHERE item_id=?",
+                                       (price, item_id))
+        if result.rowcount == 0:
+            raise NotFoundError("That menu item no longer exists.")
+
     # ------------------------------------------------------------ customers
     def find_or_create_customer(self, customer):
         """Reuse the customer with this phone number, or store a new one."""

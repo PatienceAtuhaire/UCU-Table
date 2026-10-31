@@ -80,6 +80,16 @@ class TestAccess(WebTestCase):
         self.assertEqual(self.client.get("/dashboard").status_code, 200)
         self.assertEqual(self.client.get("/admin").status_code, 200)
 
+    def test_manager_can_change_a_menu_price(self):
+        self.login()
+        response = self.post("/admin/menu/1/price", {"price": "3500"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(b"3,500", self.client.get("/admin").data)
+
+    def test_cashier_cannot_change_a_menu_price(self):
+        self.login("cashier", "0000")
+        self.assertEqual(self.post("/admin/menu/1/price", {"price": "3500"}).status_code, 403)
+
     def test_security_headers_and_static_css(self):
         self.login()
         response = self.client.get("/order")

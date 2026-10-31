@@ -242,6 +242,19 @@ def admin_add_item():
     return redirect(url_for("web.admin_page"))
 
 
+@bp.route("/admin/menu/<int:item_id>/price", methods=["POST"])
+@permission_required("edit_menu_price")
+def admin_update_price(item_id):
+    """Let a manager change a current selling price in whole UGX."""
+    try:
+        price = whole_number(request.form.get("price", ""), "Price")
+        item = OrderService(get_db(), current_staff()).update_menu_price(item_id, price)
+        flash(f"Updated {item.name} to UGX {item.price:,}.", "success")
+    except AppError as err:
+        flash(str(err), "error")
+    return redirect(url_for("web.admin_page"))
+
+
 @bp.route("/admin/anonymise", methods=["POST"])
 @permission_required("anonymise_customer")
 def admin_anonymise():

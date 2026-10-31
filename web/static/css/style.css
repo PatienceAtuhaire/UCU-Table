@@ -123,10 +123,16 @@ label.check input, label.radio input { width: 1.25rem; height: 1.25rem; flex: no
 .btn:hover { border-color: var(--brand); }
 .btn-primary { background: var(--brand); color: var(--brand-text); border-color: var(--brand); }
 .btn-primary:hover { background: var(--brand-dark); }
+.btn-secondary { color: var(--accent); border-color: var(--accent); }
 .btn-danger { color: var(--danger); border-color: var(--danger); }
 .btn-small { min-height: 40px; padding: 0.25rem 0.8rem; font-size: 0.9rem; }
 .btn-block { width: 100%; margin-top: 1rem; }
 button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Small form used in the manager's menu table. */
+.inline-form { display: flex; align-items: center; gap: 0.4rem; }
+.inline-form input[type="number"] { min-width: 6.5rem; width: 7rem; }
+.inline-form .btn { min-height: 38px; padding: 0.3rem 0.7rem; }
 
 .error-code { font-size: 3rem; font-weight: 700; color: var(--brand); margin: 0; }
 

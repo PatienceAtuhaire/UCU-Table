@@ -238,6 +238,26 @@ button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
 .level-low { color: var(--danger); border-color: var(--danger); }
 .level-ok { color: #15803d; }
 .dash-grid { display: grid; gap: var(--gap); margin-bottom: var(--gap); }
+.admin-section { margin-top: 1.5rem; }
+.admin-section > h2 { margin-bottom: 0.35rem; }
+.admin-section > .hint { margin-top: 0; margin-bottom: 0.75rem; }
+
+/* The staff form and backup panel share a calm, even rhythm on wide screens. */
+.admin-tools { align-items: stretch; }
+.admin-tools .card { display: flex; flex-direction: column; }
+.admin-tools form { display: flex; flex-direction: column; }
+.backup-card form { margin-top: auto; padding-top: 1rem; }
+
+/* Tables keep their columns aligned on desktop and can scroll instead of squeezing. */
+.table-wrap { overflow-x: auto; }
+.staff-table th, .staff-table td { vertical-align: middle; }
+.staff-table th:nth-child(1) { width: 16%; }
+.staff-table th:nth-child(2) { width: 13%; }
+.staff-table th:nth-child(3) { width: 48%; }
+.staff-table th:nth-child(4) { width: 13%; }
+.staff-table .inline-form { display: grid; grid-template-columns: minmax(11rem, 1fr) auto; }
+.staff-table .inline-form input { width: 100%; }
+.menu-admin-table { min-width: 62rem; }
 .bars, .plain-list { list-style: none; margin: 0; padding: 0; }
 .plain-list li { padding: 0.3rem 0; }
 .bar-row { display: grid; grid-template-columns: 5.5rem 1fr auto; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.9rem; }

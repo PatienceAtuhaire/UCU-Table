@@ -33,9 +33,11 @@
   </section>
 </div>
 
+<section class="admin-section" aria-labelledby="staff-tools-heading">
+<h2 id="staff-tools-heading">Staff and backup</h2>
 <div class="dash-grid admin-tools">
   {# Manager-only people and data controls. Every form carries the CSRF token. #}
-  <section class="card">
+  <section class="card staff-card">
     <h2>Add staff account</h2>
     <form method="post" action="{{ url_for('web.admin_add_staff') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -49,7 +51,7 @@
     </form>
   </section>
 
-  <section class="card">
+  <section class="card backup-card">
     <h2>Back up data</h2>
     <p>Download a private copy of orders, staff and menu data. Store it securely; it may contain customer information.</p>
     <form method="post" action="{{ url_for('web.admin_backup') }}">
@@ -58,9 +60,12 @@
     </form>
   </section>
 </div>
+</section>
 
-<h2>Staff accounts</h2>
-<table class="responsive-table">
+<section class="admin-section" aria-labelledby="staff-accounts-heading">
+<h2 id="staff-accounts-heading">Staff accounts</h2>
+<div class="table-wrap">
+<table class="responsive-table staff-table">
   <thead><tr><th>Username</th><th>Role</th><th>Reset PIN</th><th>Remove</th></tr></thead>
   <tbody>{% for person in staff_list %}<tr>
     <td data-label="Username">{{ person.username }}</td><td data-label="Role">{{ person.role|capitalize }}</td>
@@ -68,9 +73,14 @@
     <td data-label="Remove"><form method="post" action="{{ url_for('web.admin_delete_staff', staff_id=person.staff_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-danger">Remove</button></form></td>
   </tr>{% endfor %}</tbody>
 </table>
+</div>
+</section>
 
-<h2>Current menu</h2>
-<table class="responsive-table">
+<section class="admin-section" aria-labelledby="menu-heading">
+<h2 id="menu-heading">Current menu</h2>
+<p class="hint">Correct a stock count to refresh the estimated stock-days figure on the Dashboard.</p>
+<div class="table-wrap">
+<table class="responsive-table menu-admin-table">
   <thead><tr><th>#</th><th>Name</th><th>Kind</th><th class="num">Price (UGX)</th><th class="num">Stock</th><th>Update price</th><th>Correct stock</th><th>Remove</th></tr></thead>
   <tbody>
     {% for item in menu %}
@@ -107,4 +117,6 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
+</section>
 {% endblock %}

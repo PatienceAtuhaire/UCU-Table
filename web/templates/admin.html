@@ -34,6 +34,7 @@
 </div>
 
 <div class="dash-grid admin-tools">
+  {# Manager-only people and data controls. Every form carries the CSRF token. #}
   <section class="card">
     <h2>Add staff account</h2>
     <form method="post" action="{{ url_for('web.admin_add_staff') }}">

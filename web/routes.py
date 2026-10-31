@@ -224,6 +224,7 @@ def dashboard_page():
 @bp.route("/admin")
 @permission_required("add_menu_item")
 def admin_page():
+    # One page gives a manager the menu, staff directory and private tools.
     return render_template("admin.html", menu=get_db().list_menu(),
                            staff_list=get_db().list_staff())
 
@@ -276,6 +277,7 @@ def admin_delete_item(item_id):
 @permission_required("manage_staff")
 def admin_add_staff():
     try:
+        # Routes only read form values; OrderService applies permission and rules.
         staff = OrderService(get_db(), current_staff()).add_staff(
             request.form.get("username", ""), request.form.get("role", ""),
             request.form.get("pin", ""))
@@ -312,7 +314,9 @@ def admin_delete_staff(staff_id):
 @permission_required("run_backup")
 def admin_backup():
     """Create and download a timestamped private database backup."""
+    # A timestamp prevents a new download overwriting an earlier recovery copy.
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    # backups/ is intentionally excluded from Git because it can contain personal data.
     folder = Path(current_app.config["DB_PATH"]).parent / "backups"
     path = get_db().backup_to(folder / f"ucu-table-backup-{timestamp}.db")
     return send_file(path, as_attachment=True, download_name=path.name,

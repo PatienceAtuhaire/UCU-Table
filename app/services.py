@@ -95,7 +95,8 @@ class OrderService:
         item = self.db.get_menu_item(item_id)
         if item is None:
             raise InvalidDataError("That menu item no longer exists.")
-        item.price = price                    # reuse the model's price validation
+        # Reuse the model setter so a service cannot save an invalid UGX price.
+        item.price = price
         self.db.update_menu_price(item.item_id, item.price)
         return item
 
@@ -117,6 +118,7 @@ class OrderService:
     def delete_staff(self, staff_id):
         """Remove an unused staff account (manager only)."""
         self.staff.require("manage_staff")
+        # A manager must not accidentally remove the account used in this session.
         if staff_id == self.staff.staff_id:
             raise InvalidDataError("You cannot remove the account you are currently using.")
         return self.db.delete_staff(staff_id)

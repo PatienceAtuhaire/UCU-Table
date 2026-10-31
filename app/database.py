@@ -44,6 +44,7 @@ class Database:
     # ---------------------------------------------------------------- staff
     def add_staff(self, username, role, pin):
         """Create a staff account. Only a salted hash of the PIN is stored."""
+        # Never accept arbitrary role text: permissions are defined in security.py.
         if role not in ("cashier", "manager"):
             raise InvalidDataError("Role must be cashier or manager.")
         pin_hash, salt = hash_pin(pin)                      # never store the PIN itself
@@ -69,11 +70,13 @@ class Database:
 
     def list_staff(self):
         """Return staff accounts without exposing any PIN hashes."""
+        # A manager needs names and roles, not sensitive authentication fields.
         return self.conn.execute(
             "SELECT staff_id, username, role FROM staff ORDER BY role DESC, username").fetchall()
 
     def reset_staff_pin(self, staff_id, pin):
         """Replace a forgotten PIN with a freshly salted hash."""
+        # hash_pin validates the PIN and creates a new random salt each time.
         pin_hash, salt = hash_pin(pin)
         with self.conn:
             result = self.conn.execute(
@@ -88,6 +91,7 @@ class Database:
         if row is None:
             raise NotFoundError("That staff account no longer exists.")
         if row["role"] == "manager":
+            # Removing the final manager would lock everyone out of administration.
             managers = self.conn.execute(
                 "SELECT COUNT(*) FROM staff WHERE role='manager'").fetchone()[0]
             if managers <= 1:
@@ -95,6 +99,7 @@ class Database:
         used = self.conn.execute("SELECT 1 FROM orders WHERE staff_id=? LIMIT 1",
                                  (staff_id,)).fetchone()
         if used:
+            # Keep the account when an order references it; receipts remain traceable.
             raise InvalidDataError("This staff member has orders on record and cannot be deleted.")
         with self.conn:
             self.conn.execute("DELETE FROM staff WHERE staff_id=?", (staff_id,))
@@ -105,6 +110,7 @@ class Database:
         destination = Path(destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(destination) as backup:
+            # SQLite's backup API copies a consistent snapshot while the app is open.
             self.conn.backup(backup)
         return destination
 

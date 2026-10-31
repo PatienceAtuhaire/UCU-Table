@@ -111,6 +111,7 @@ class SalesReport:
         alerts = []
         for item in self.db.list_menu():
             per_day = sold.get(item.item_id, 0) / days
+            # This is stock coverage, not an expiry date: stock divided by sales rate.
             days_left = round(item.stock / per_day, 1) if per_day else None
             low = item.stock <= config.LOW_STOCK_LEVEL or (days_left is not None and days_left < 2)
             alerts.append({"name": item.name, "stock": item.stock,

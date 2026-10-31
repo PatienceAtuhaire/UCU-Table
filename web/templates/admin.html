@@ -6,7 +6,7 @@
 <div class="dash-grid">
   <section class="card">
     <h2>Add a menu item</h2>
-    <form method="post" action="{{ url_for('web.admin_add_item') }}">
+    <form method="post" action="{{ url_for('web.admin_add_item') }}" class="admin-action-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="kind">Kind</label>
       <select id="kind" name="kind"><option value="meal">Meal</option><option value="drink">Drink</option><option value="dessert">Dessert</option></select>
@@ -23,7 +23,7 @@
   <section class="card">
     <h2>Erase a customer's data</h2>
     <p>On request, the customer's name and phone are overwritten. Their orders stay so sales and tax records remain correct.</p>
-    <form method="post" action="{{ url_for('web.admin_anonymise') }}">
+    <form method="post" action="{{ url_for('web.admin_anonymise') }}" class="admin-action-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="anon-phone">Customer phone</label>
       <input id="anon-phone" name="phone" type="tel" inputmode="tel" required>
@@ -39,7 +39,7 @@
   {# Manager-only people and data controls. Every form carries the CSRF token. #}
   <section class="card staff-card">
     <h2>Add staff account</h2>
-    <form method="post" action="{{ url_for('web.admin_add_staff') }}" autocomplete="off">
+    <form method="post" action="{{ url_for('web.admin_add_staff') }}" class="admin-action-form" autocomplete="off">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="staff-name">New staff username</label>
       <input id="staff-name" name="username" type="text" autocomplete="off" required>

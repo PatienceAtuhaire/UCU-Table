@@ -249,6 +249,10 @@ button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
 .backup-card { display: block !important; }
 .backup-card form { margin-top: 1rem; }
 
+/* Leave a clear breathing space between the final field and its action. */
+h1 + .dash-grid .card form > .btn,
+.staff-card form > .btn { margin-top: 1rem; }
+
 /* Tables keep their columns aligned on desktop and can scroll instead of squeezing. */
 .table-wrap { overflow-x: auto; }
 .staff-table th, .staff-table td { vertical-align: middle; }

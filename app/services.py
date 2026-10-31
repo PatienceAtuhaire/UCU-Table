@@ -100,6 +100,17 @@ class OrderService:
         self.db.update_menu_price(item.item_id, item.price)
         return item
 
+    def update_menu_stock(self, item_id, stock):
+        """Correct stock so the dashboard coverage estimate can recalculate."""
+        self.staff.require("adjust_menu_stock")
+        item = self.db.get_menu_item(item_id)
+        if item is None:
+            raise InvalidDataError("That menu item no longer exists.")
+        # This is a physical count correction, not a customer order reduction.
+        item.set_stock(stock)
+        self.db.update_menu_stock(item.item_id, item.stock)
+        return item
+
     def delete_menu_item(self, item_id):
         """Remove an unused menu item (manager only)."""
         self.staff.require("delete_menu_item")

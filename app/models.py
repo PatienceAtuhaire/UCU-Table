@@ -67,6 +67,12 @@ class MenuItem(ABC):
             raise OutOfStockError(f"Only {self._stock} x {self.name} left.")
         self._stock -= quantity
 
+    def set_stock(self, quantity):
+        """Correct a physical stock count after a manager verifies it."""
+        if not isinstance(quantity, int) or quantity < 0:
+            raise InvalidDataError("Stock must be a whole number, zero or more.")
+        self._stock = quantity
+
     @abstractmethod
     def prep_minutes(self):
         """Every child class MUST provide its own version."""

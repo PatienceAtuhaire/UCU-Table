@@ -71,7 +71,7 @@
 
 <h2>Current menu</h2>
 <table class="responsive-table">
-  <thead><tr><th>#</th><th>Name</th><th>Kind</th><th class="num">Price (UGX)</th><th class="num">Stock</th><th>Update price</th><th>Remove</th></tr></thead>
+  <thead><tr><th>#</th><th>Name</th><th>Kind</th><th class="num">Price (UGX)</th><th class="num">Stock</th><th>Update price</th><th>Correct stock</th><th>Remove</th></tr></thead>
   <tbody>
     {% for item in menu %}
     <tr>
@@ -85,6 +85,15 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <label class="sr-only" for="price-{{ item.item_id }}">New price for {{ item.name }}</label>
           <input id="price-{{ item.item_id }}" name="price" type="number" inputmode="numeric" min="1" step="1" value="{{ item.price }}" required>
+          <button type="submit" class="btn btn-secondary">Save</button>
+        </form>
+      </td>
+      <td data-label="Correct stock">
+        {# Correcting this count refreshes the Estimated stock days figure on Dashboard. #}
+        <form method="post" action="{{ url_for('web.admin_update_stock', item_id=item.item_id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="sr-only" for="stock-{{ item.item_id }}">Correct stock for {{ item.name }}</label>
+          <input id="stock-{{ item.item_id }}" name="stock" type="number" inputmode="numeric" min="0" step="1" value="{{ item.stock }}" required>
           <button type="submit" class="btn btn-secondary">Save</button>
         </form>
       </td>

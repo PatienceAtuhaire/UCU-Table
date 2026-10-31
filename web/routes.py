@@ -260,6 +260,19 @@ def admin_update_price(item_id):
     return redirect(url_for("web.admin_page"))
 
 
+@bp.route("/admin/menu/<int:item_id>/stock", methods=["POST"])
+@permission_required("adjust_menu_stock")
+def admin_update_stock(item_id):
+    """Correct a count; stock coverage on the dashboard is then recalculated."""
+    try:
+        stock = whole_number(request.form.get("stock", ""), "Stock")
+        item = OrderService(get_db(), current_staff()).update_menu_stock(item_id, stock)
+        flash(f"Updated {item.name} stock to {item.stock} units.", "success")
+    except AppError as err:
+        flash(str(err), "error")
+    return redirect(url_for("web.admin_page"))
+
+
 @bp.route("/admin/menu/<int:item_id>/delete", methods=["POST"])
 @permission_required("delete_menu_item")
 def admin_delete_item(item_id):

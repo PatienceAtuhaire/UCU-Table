@@ -86,9 +86,16 @@ class TestAccess(WebTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(b"3,500", self.client.get("/admin").data)
 
+    def test_manager_can_correct_stock_for_a_new_estimate(self):
+        self.login()
+        response = self.post("/admin/menu/1/stock", {"stock": "25"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(b"25", self.client.get("/admin").data)
+
     def test_cashier_cannot_change_a_menu_price(self):
         self.login("cashier", "0000")
         self.assertEqual(self.post("/admin/menu/1/price", {"price": "3500"}).status_code, 403)
+        self.assertEqual(self.post("/admin/menu/1/stock", {"stock": "25"}).status_code, 403)
 
     def test_manager_can_remove_an_unused_menu_item(self):
         self.login()

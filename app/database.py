@@ -150,6 +150,14 @@ class Database:
         if result.rowcount == 0:
             raise NotFoundError("That menu item no longer exists.")
 
+    def update_menu_stock(self, item_id, stock):
+        """Save a manager-verified physical stock count."""
+        with self.conn:
+            result = self.conn.execute("UPDATE menu_items SET stock=? WHERE item_id=?",
+                                       (stock, item_id))
+        if result.rowcount == 0:
+            raise NotFoundError("That menu item no longer exists.")
+
     def delete_menu_item(self, item_id):
         """Delete an unused item; ordered items stay for receipt accuracy."""
         item = self.get_menu_item(item_id)

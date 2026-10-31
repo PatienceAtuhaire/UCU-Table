@@ -243,10 +243,11 @@ button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
 .admin-section > .hint { margin-top: 0; margin-bottom: 0.75rem; }
 
 /* The staff form and backup panel share a calm, even rhythm on wide screens. */
-.admin-tools { align-items: stretch; }
+.admin-tools { align-items: start; }
 .admin-tools .card { display: flex; flex-direction: column; }
 .admin-tools form { display: flex; flex-direction: column; }
-.backup-card form { margin-top: auto; padding-top: 1rem; }
+.backup-card { display: block !important; }
+.backup-card form { margin-top: 1rem; }
 
 /* Tables keep their columns aligned on desktop and can scroll instead of squeezing. */
 .table-wrap { overflow-x: auto; }

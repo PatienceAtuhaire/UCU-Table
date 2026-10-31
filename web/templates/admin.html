@@ -39,14 +39,14 @@
   {# Manager-only people and data controls. Every form carries the CSRF token. #}
   <section class="card staff-card">
     <h2>Add staff account</h2>
-    <form method="post" action="{{ url_for('web.admin_add_staff') }}">
+    <form method="post" action="{{ url_for('web.admin_add_staff') }}" autocomplete="off">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label for="staff-name">Username</label>
-      <input id="staff-name" name="username" type="text" required>
+      <label for="staff-name">New staff username</label>
+      <input id="staff-name" name="username" type="text" autocomplete="off" required>
       <label for="staff-role">Role</label>
       <select id="staff-role" name="role"><option value="cashier">Cashier</option><option value="manager">Manager</option></select>
       <label for="staff-pin">First PIN (4–8 digits)</label>
-      <input id="staff-pin" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="8" required>
+      <input id="staff-pin" name="pin" type="password" autocomplete="new-password" inputmode="numeric" minlength="4" maxlength="8" required>
       <button type="submit" class="btn btn-primary">Add staff</button>
     </form>
   </section>

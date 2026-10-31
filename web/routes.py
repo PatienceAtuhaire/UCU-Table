@@ -21,8 +21,11 @@ REDIRECT to a normal page instead of showing a page directly. Otherwise
 pressing the browser's Refresh button would re-send the form and place the
 same order twice.
 """
-from flask import (Blueprint, flash, redirect, render_template, request,
-                   session, url_for)
+from datetime import datetime
+from pathlib import Path
+
+from flask import (Blueprint, current_app, flash, redirect, render_template,
+                   request, send_file, session, url_for)
 
 from app.exceptions import AppError
 from app.models import Dessert, Drink, Meal, next_status
@@ -221,7 +224,8 @@ def dashboard_page():
 @bp.route("/admin")
 @permission_required("add_menu_item")
 def admin_page():
-    return render_template("admin.html", menu=get_db().list_menu())
+    return render_template("admin.html", menu=get_db().list_menu(),
+                           staff_list=get_db().list_staff())
 
 
 @bp.route("/admin/menu", methods=["POST"])
@@ -265,6 +269,54 @@ def admin_delete_item(item_id):
     except AppError as err:
         flash(str(err), "error")
     return redirect(url_for("web.admin_page"))
+
+
+# --------------------------------------------------------- staff and backup
+@bp.route("/admin/staff", methods=["POST"])
+@permission_required("manage_staff")
+def admin_add_staff():
+    try:
+        staff = OrderService(get_db(), current_staff()).add_staff(
+            request.form.get("username", ""), request.form.get("role", ""),
+            request.form.get("pin", ""))
+        flash(f"Added {staff.username} as {staff.role}.", "success")
+    except AppError as err:
+        flash(str(err), "error")
+    return redirect(url_for("web.admin_page"))
+
+
+@bp.route("/admin/staff/<int:staff_id>/pin", methods=["POST"])
+@permission_required("manage_staff")
+def admin_reset_staff_pin(staff_id):
+    try:
+        OrderService(get_db(), current_staff()).reset_staff_pin(
+            staff_id, request.form.get("pin", ""))
+        flash("Staff PIN updated.", "success")
+    except AppError as err:
+        flash(str(err), "error")
+    return redirect(url_for("web.admin_page"))
+
+
+@bp.route("/admin/staff/<int:staff_id>/delete", methods=["POST"])
+@permission_required("manage_staff")
+def admin_delete_staff(staff_id):
+    try:
+        username = OrderService(get_db(), current_staff()).delete_staff(staff_id)
+        flash(f"Removed staff account: {username}.", "success")
+    except AppError as err:
+        flash(str(err), "error")
+    return redirect(url_for("web.admin_page"))
+
+
+@bp.route("/admin/backup", methods=["POST"])
+@permission_required("run_backup")
+def admin_backup():
+    """Create and download a timestamped private database backup."""
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    folder = Path(current_app.config["DB_PATH"]).parent / "backups"
+    path = get_db().backup_to(folder / f"ucu-table-backup-{timestamp}.db")
+    return send_file(path, as_attachment=True, download_name=path.name,
+                     mimetype="application/x-sqlite3")
 
 
 @bp.route("/admin/anonymise", methods=["POST"])

@@ -102,6 +102,23 @@ class TestAccess(WebTestCase):
         self.post("/admin/menu/1/delete")
         self.assertIn(b"cannot be deleted", self.client.get("/admin").data)
 
+    def test_manager_can_add_reset_and_remove_an_unused_staff_account(self):
+        self.login()
+        self.post("/admin/staff", {"username": "sam", "role": "cashier", "pin": "1234"})
+        self.assertIn(b"sam", self.client.get("/admin").data)
+        self.post("/admin/staff/3/pin", {"pin": "4321"})
+        self.client.post("/logout", data={"csrf_token": self.token()})
+        self.assertEqual(self.login("sam", "4321").status_code, 302)
+        self.login()  # switch back to the manager
+        self.post("/admin/staff/3/delete")
+        self.assertNotIn(b'data-label="Username">sam', self.client.get("/admin").data)
+
+    def test_manager_can_download_a_backup(self):
+        self.login()
+        response = self.post("/admin/backup")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("attachment", response.headers["Content-Disposition"])
+
     def test_security_headers_and_static_css(self):
         self.login()
         response = self.client.get("/order")

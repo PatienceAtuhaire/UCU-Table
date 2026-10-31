@@ -44,6 +44,8 @@ class Database:
     # ---------------------------------------------------------------- staff
     def add_staff(self, username, role, pin):
         """Create a staff account. Only a salted hash of the PIN is stored."""
+        if role not in ("cashier", "manager"):
+            raise InvalidDataError("Role must be cashier or manager.")
         pin_hash, salt = hash_pin(pin)                      # never store the PIN itself
         with self.conn:
             cur = self.conn.execute(
@@ -64,6 +66,47 @@ class Database:
         if row is None or not verify_pin(pin, row["pin_hash"], row["salt"]):
             raise PermissionDeniedError("Wrong username or PIN.")
         return Staff(row["username"], row["role"], row["staff_id"])
+
+    def list_staff(self):
+        """Return staff accounts without exposing any PIN hashes."""
+        return self.conn.execute(
+            "SELECT staff_id, username, role FROM staff ORDER BY role DESC, username").fetchall()
+
+    def reset_staff_pin(self, staff_id, pin):
+        """Replace a forgotten PIN with a freshly salted hash."""
+        pin_hash, salt = hash_pin(pin)
+        with self.conn:
+            result = self.conn.execute(
+                "UPDATE staff SET pin_hash=?, salt=? WHERE staff_id=?",
+                (pin_hash, salt, staff_id))
+        if result.rowcount == 0:
+            raise NotFoundError("That staff account no longer exists.")
+
+    def delete_staff(self, staff_id):
+        """Delete an unused account, while keeping operational records valid."""
+        row = self.conn.execute("SELECT * FROM staff WHERE staff_id=?", (staff_id,)).fetchone()
+        if row is None:
+            raise NotFoundError("That staff account no longer exists.")
+        if row["role"] == "manager":
+            managers = self.conn.execute(
+                "SELECT COUNT(*) FROM staff WHERE role='manager'").fetchone()[0]
+            if managers <= 1:
+                raise InvalidDataError("Keep at least one manager account.")
+        used = self.conn.execute("SELECT 1 FROM orders WHERE staff_id=? LIMIT 1",
+                                 (staff_id,)).fetchone()
+        if used:
+            raise InvalidDataError("This staff member has orders on record and cannot be deleted.")
+        with self.conn:
+            self.conn.execute("DELETE FROM staff WHERE staff_id=?", (staff_id,))
+        return row["username"]
+
+    def backup_to(self, destination):
+        """Make a consistent SQLite copy without exposing the live connection."""
+        destination = Path(destination)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(destination) as backup:
+            self.conn.backup(backup)
+        return destination
 
     # ----------------------------------------------------------------- menu
     def add_menu_item(self, item, kind):

@@ -104,6 +104,23 @@ class OrderService:
         self.staff.require("delete_menu_item")
         return self.db.delete_menu_item(item_id)
 
+    def add_staff(self, username, role, pin):
+        """Create a staff account (manager only)."""
+        self.staff.require("manage_staff")
+        return self.db.add_staff(username, role, pin)
+
+    def reset_staff_pin(self, staff_id, pin):
+        """Give a staff member a new PIN (manager only)."""
+        self.staff.require("manage_staff")
+        self.db.reset_staff_pin(staff_id, pin)
+
+    def delete_staff(self, staff_id):
+        """Remove an unused staff account (manager only)."""
+        self.staff.require("manage_staff")
+        if staff_id == self.staff.staff_id:
+            raise InvalidDataError("You cannot remove the account you are currently using.")
+        return self.db.delete_staff(staff_id)
+
     def anonymise_customer(self, phone):
         """Erase a customer's name and phone on request (manager only)."""
         self.staff.require("anonymise_customer")

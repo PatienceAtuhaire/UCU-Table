@@ -8,6 +8,7 @@ food.db
 *.db-journal
 *.db-shm
 *.db-wal
+backups/
 
 # Local configuration and secrets
 .env

@@ -33,6 +33,41 @@
   </section>
 </div>
 
+<div class="dash-grid admin-tools">
+  <section class="card">
+    <h2>Add staff account</h2>
+    <form method="post" action="{{ url_for('web.admin_add_staff') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="staff-name">Username</label>
+      <input id="staff-name" name="username" type="text" required>
+      <label for="staff-role">Role</label>
+      <select id="staff-role" name="role"><option value="cashier">Cashier</option><option value="manager">Manager</option></select>
+      <label for="staff-pin">First PIN (4–8 digits)</label>
+      <input id="staff-pin" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="8" required>
+      <button type="submit" class="btn btn-primary">Add staff</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Back up data</h2>
+    <p>Download a private copy of orders, staff and menu data. Store it securely; it may contain customer information.</p>
+    <form method="post" action="{{ url_for('web.admin_backup') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-secondary">Download backup</button>
+    </form>
+  </section>
+</div>
+
+<h2>Staff accounts</h2>
+<table class="responsive-table">
+  <thead><tr><th>Username</th><th>Role</th><th>Reset PIN</th><th>Remove</th></tr></thead>
+  <tbody>{% for person in staff_list %}<tr>
+    <td data-label="Username">{{ person.username }}</td><td data-label="Role">{{ person.role|capitalize }}</td>
+    <td data-label="Reset PIN"><form method="post" action="{{ url_for('web.admin_reset_staff_pin', staff_id=person.staff_id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="pin-{{ person.staff_id }}">New PIN for {{ person.username }}</label><input id="pin-{{ person.staff_id }}" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="New PIN" required><button type="submit" class="btn btn-secondary">Reset</button></form></td>
+    <td data-label="Remove"><form method="post" action="{{ url_for('web.admin_delete_staff', staff_id=person.staff_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-danger">Remove</button></form></td>
+  </tr>{% endfor %}</tbody>
+</table>
+
 <h2>Current menu</h2>
 <table class="responsive-table">
   <thead><tr><th>#</th><th>Name</th><th>Kind</th><th class="num">Price (UGX)</th><th class="num">Stock</th><th>Update price</th><th>Remove</th></tr></thead>

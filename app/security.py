@@ -18,7 +18,8 @@ from .exceptions import InvalidDataError, PermissionDeniedError
 CASHIER_ACTIONS = {"view_menu", "place_order", "view_orders", "advance_order",
                    "cancel_order", "assign_rider", "view_receipt"}
 MANAGER_ACTIONS = CASHIER_ACTIONS | {"view_reports", "add_menu_item",
-                                     "edit_menu_price", "anonymise_customer"}
+                                     "edit_menu_price", "delete_menu_item",
+                                     "anonymise_customer"}
 ROLE_PERMISSIONS = {"cashier": CASHIER_ACTIONS, "manager": MANAGER_ACTIONS}
 
 

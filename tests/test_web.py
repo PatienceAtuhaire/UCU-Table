@@ -90,6 +90,18 @@ class TestAccess(WebTestCase):
         self.login("cashier", "0000")
         self.assertEqual(self.post("/admin/menu/1/price", {"price": "3500"}).status_code, 403)
 
+    def test_manager_can_remove_an_unused_menu_item(self):
+        self.login()
+        response = self.post("/admin/menu/1/delete")
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn(b'data-label="Name">Rolex', self.client.get("/admin").data)
+
+    def test_ordered_menu_item_cannot_be_removed(self):
+        self.login()
+        self.post("/order", self.order_data())
+        self.post("/admin/menu/1/delete")
+        self.assertIn(b"cannot be deleted", self.client.get("/admin").data)
+
     def test_security_headers_and_static_css(self):
         self.login()
         response = self.client.get("/order")

@@ -101,6 +101,20 @@ class Database:
         if result.rowcount == 0:
             raise NotFoundError("That menu item no longer exists.")
 
+    def delete_menu_item(self, item_id):
+        """Delete an unused item; ordered items stay for receipt accuracy."""
+        item = self.get_menu_item(item_id)
+        if item is None:
+            raise NotFoundError("That menu item no longer exists.")
+        used = self.conn.execute("SELECT 1 FROM order_items WHERE item_id=? LIMIT 1",
+                                 (item_id,)).fetchone()
+        if used:
+            raise InvalidDataError(
+                "This item has order history, so it cannot be deleted. Change its price instead.")
+        with self.conn:
+            self.conn.execute("DELETE FROM menu_items WHERE item_id=?", (item_id,))
+        return item
+
     # ------------------------------------------------------------ customers
     def find_or_create_customer(self, customer):
         """Reuse the customer with this phone number, or store a new one."""

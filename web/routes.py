@@ -255,6 +255,18 @@ def admin_update_price(item_id):
     return redirect(url_for("web.admin_page"))
 
 
+@bp.route("/admin/menu/<int:item_id>/delete", methods=["POST"])
+@permission_required("delete_menu_item")
+def admin_delete_item(item_id):
+    """Remove a menu item only when it has never been used in an order."""
+    try:
+        item = OrderService(get_db(), current_staff()).delete_menu_item(item_id)
+        flash(f"Removed {item.name} from the menu.", "success")
+    except AppError as err:
+        flash(str(err), "error")
+    return redirect(url_for("web.admin_page"))
+
+
 @bp.route("/admin/anonymise", methods=["POST"])
 @permission_required("anonymise_customer")
 def admin_anonymise():

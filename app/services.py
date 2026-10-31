@@ -99,6 +99,11 @@ class OrderService:
         self.db.update_menu_price(item.item_id, item.price)
         return item
 
+    def delete_menu_item(self, item_id):
+        """Remove an unused menu item (manager only)."""
+        self.staff.require("delete_menu_item")
+        return self.db.delete_menu_item(item_id)
+
     def anonymise_customer(self, phone):
         """Erase a customer's name and phone on request (manager only)."""
         self.staff.require("anonymise_customer")

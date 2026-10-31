@@ -116,7 +116,7 @@ class SalesReport:
             alerts.append({"name": item.name, "stock": item.stock,
                            "units_per_day": round(per_day, 1), "days_left": days_left,
                            "level": "LOW" if low else "OK"})
-        # LOW first, then by the fewest days left (None = no sales = least urgent).
+        # LOW first, then by the shortest estimated stock coverage.
         alerts.sort(key=lambda a: (a["level"] != "LOW",
                                    a["days_left"] if a["days_left"] is not None else 1e9))
         return alerts
@@ -135,6 +135,7 @@ class SalesReport:
         lines += ["", f"Forecast for tomorrow: UGX {self.forecast_revenue():,}  (moving average)",
                   "", "Stock alerts (LOW = re-order):"]
         for a in self.stock_alerts():
-            left = "no sales yet" if a["days_left"] is None else f"{a['days_left']} days left"
+            left = ("no sales yet" if a["days_left"] is None
+                    else f"estimated stock days: {a['days_left']}")
             lines.append(f"  {a['level']:<4} {a['name']:<18}{a['stock']:>4} in stock, {left}")
         return "\n".join(lines)

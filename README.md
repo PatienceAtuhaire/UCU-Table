@@ -29,8 +29,11 @@ when it starts.
 1. Download or clone this repository.
 2. Open the folder in File Explorer.
 3. Double-click `run.bat`.
-4. On the first run, wait while it installs Flask.
-5. Open `http://127.0.0.1:5050` in a browser.
+4. It stops any earlier UCU Table copy using port 5050, then prints the folder
+   and Git version it is starting. This prevents an older local copy appearing
+   in the browser by mistake.
+5. Open `http://127.0.0.1:5050` in a browser. Leave the launcher window open
+   while using the app; press `Ctrl + C` there when finished.
 
 If Windows asks which app should run the file, choose Python.
 
